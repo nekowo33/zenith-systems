@@ -58,10 +58,13 @@ export default function Checkout() {
   const set = k => e => setF({ ...f, [k]: e.target.value });
   const region = REGIONS.find(r => r.name === f.region);
   const sub = items.reduce((s, x) => s + x.q * x.l.pricePhp, 0), disc = Math.round(sub * (PROMOS[promo] || 0)), fee = region?.fee || 0, total = sub - disc + fee;
-  const confirm = () => {
+  const confirm = async () => {
     const m = check(f) || (!pay && 'Please choose a payment method.'); if (m) { setErr(m); window.scrollTo(0, 0); return; }
     const addr = toAddress(f); if (keep && !f.id) saveAddr(addr);
-    go('/order/' + placeOrder({ items: items.map(x => ({ id: x.l.id, model: x.l.brand + ' ' + x.l.model, q: x.q, price: x.l.pricePhp })), sub, disc, fee, total, pay, addr, branch: region.branch }));
+    try {
+      const id = await placeOrder({ items: items.map(x => ({ id: x.l.id, model: x.l.brand + ' ' + x.l.model, q: x.q, price: x.l.pricePhp })), sub, disc, fee, total, pay, addr, branch: region.branch });
+      go('/order/' + id);
+    } catch (e) { setErr(e.message); window.scrollTo(0, 0); }
   };
 
   return (<div className="w" style={{ padding: '28px 24px' }}>

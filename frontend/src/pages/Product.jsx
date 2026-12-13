@@ -37,7 +37,6 @@ export default function Product() {
         <h1 className="hb" style={{ fontSize: 36 }}>{l.model}</h1>
         <p className="m small" style={{ margin: '0 0 6px' }}>Great for: {useLine(l.useCases)}{avg && ` · ★ ${avg} (${revs.length})`}</p>
         <p className="row" style={{ margin: '0 0 8px' }}><b style={{ fontSize: 34 }}>{price2(l.pricePhp)}</b><span className={stockCls} style={{ fontWeight: 600 }}>• {stockText}</span></p>
-        {!l.priceVerified && <p className="m small" style={{ margin: '0 0 8px' }}>Price is an estimate for this demo.</p>}
         <div className="plain"><b>In plain words:</b><p>{l.summary}</p></div>
         <div className="bars">
           {l.batteryHours && <Meter label="Battery" v={l.batteryHours / 24 * 100} />}

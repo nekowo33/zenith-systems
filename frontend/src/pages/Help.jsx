@@ -8,7 +8,7 @@ const A = {
   'What is an SSD?': 'It is your laptop\'s storage. A bigger number means more room for files and apps.',
   'Mac or Windows?': 'Macs are simple, light, and have long battery life. Windows laptops offer more choices and lower prices.',
   'Delivery': 'It takes 4–5 business days to reach our nearest branch from the warehouse. The delivery fee depends on how far you are from that branch (demo rates).',
-  'Payment': 'We accept e-wallet, bank transfer, and card payments (demo only, no real payment is taken).',
+  'Payment': 'We accept debit/credit card and e-wallet payments (demo only, no real payment is taken).',
   'Warranty and returns': '1-year manufacturer warranty. Returns within 7 days if the laptop is unopened or defective.',
 };
 const FAQ = [['How do I know a laptop is in stock?', 'Every laptop shows a live label: In Stock, Only a few left, or Out of Stock.'],

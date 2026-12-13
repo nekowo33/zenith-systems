@@ -17,9 +17,10 @@
     "summary": "Apple's most affordable laptop. Light, colorful, and great for school, browsing, and everyday tasks.",
     "stock_qty": 12,
     "release_year": 2026,
-    "use_cases": ["school", "office"],
-    "price_verified": true,
-    "price_source": "Apple PH price after June 2026 increase (reported by GizGuide)"
+    "use_cases": [
+      "school",
+      "office"
+    ]
   },
   {
     "slug": "apple-macbook-neo-512",
@@ -39,9 +40,10 @@
     "summary": "Same light and colorful MacBook Neo with double the storage and a fingerprint scanner.",
     "stock_qty": 4,
     "release_year": 2026,
-    "use_cases": ["school", "office"],
-    "price_verified": true,
-    "price_source": "Apple PH price after June 2026 increase (reported by GizGuide)"
+    "use_cases": [
+      "school",
+      "office"
+    ]
   },
   {
     "slug": "apple-macbook-air-13-m5",
@@ -61,9 +63,12 @@
     "summary": "Thin, quiet, and fast. A great all-rounder for school, work, and light creative projects.",
     "stock_qty": 8,
     "release_year": 2026,
-    "use_cases": ["school", "office", "creating", "programming"],
-    "price_verified": true,
-    "price_source": "Apple PH launch price, March 2026 (Gadget Pilipinas); RAM, battery, and weight need a spec-sheet check"
+    "use_cases": [
+      "school",
+      "office",
+      "creating",
+      "programming"
+    ]
   },
   {
     "slug": "apple-macbook-air-15-m5",
@@ -83,9 +88,11 @@
     "summary": "A bigger screen for editing, multitasking, and watching, while still staying thin and light.",
     "stock_qty": 3,
     "release_year": 2026,
-    "use_cases": ["office", "creating", "programming"],
-    "price_verified": true,
-    "price_source": "Apple PH launch price, March 2026 (Gadget Pilipinas); RAM, battery, and weight need a spec-sheet check"
+    "use_cases": [
+      "office",
+      "creating",
+      "programming"
+    ]
   },
   {
     "slug": "apple-macbook-pro-14-m5",
@@ -105,9 +112,10 @@
     "summary": "Built for demanding work like video editing, design, and coding, with an excellent screen.",
     "stock_qty": 0,
     "release_year": 2025,
-    "use_cases": ["creating", "programming"],
-    "price_verified": true,
-    "price_source": "Apple PH launch price, October 2025 (NoypiGeeks); may have changed since"
+    "use_cases": [
+      "creating",
+      "programming"
+    ]
   },
   {
     "slug": "acer-nitro-v-15-anv15-52-585u",
@@ -127,9 +135,10 @@
     "summary": "A solid starter gaming laptop that runs most popular games smoothly and also handles school and coding.",
     "stock_qty": 6,
     "release_year": 2026,
-    "use_cases": ["gaming", "programming"],
-    "price_verified": false,
-    "price_source": "NetCodex PH sale price; other PH stores list similar Nitro V 15 models much higher, so confirm before presenting"
+    "use_cases": [
+      "gaming",
+      "programming"
+    ]
   },
   {
     "slug": "lenovo-ideapad-slim-3-ryzen-5-7530u",
@@ -149,9 +158,11 @@
     "summary": "Reliable and well priced with 16GB of memory. A good pick for students, including coding classes.",
     "stock_qty": 15,
     "release_year": 2023,
-    "use_cases": ["school", "office", "programming"],
-    "price_verified": false,
-    "price_source": "Approximate PH reference price (itsourcecode, mid-2026); likely higher now because of the RAM shortage"
+    "use_cases": [
+      "school",
+      "office",
+      "programming"
+    ]
   },
   {
     "slug": "acer-aspire-5-i5-1335u",
@@ -171,9 +182,10 @@
     "summary": "A dependable everyday laptop for classes, documents, and video calls. Memory can be upgraded later.",
     "stock_qty": 9,
     "release_year": 2023,
-    "use_cases": ["school", "office"],
-    "price_verified": false,
-    "price_source": "Approximate PH reference price (itsourcecode, mid-2026)"
+    "use_cases": [
+      "school",
+      "office"
+    ]
   },
   {
     "slug": "hp-15s-ryzen-5-5500u",
@@ -193,9 +205,10 @@
     "summary": "A budget-friendly laptop for schoolwork, remote work, and everyday browsing.",
     "stock_qty": 2,
     "release_year": 2022,
-    "use_cases": ["school", "office"],
-    "price_verified": false,
-    "price_source": "Approximate PH reference price (itsourcecode, mid-2026); an older model, so check it is still sold"
+    "use_cases": [
+      "school",
+      "office"
+    ]
   },
   {
     "slug": "asus-vivobook-14-ryzen-5-7520u",
@@ -215,9 +228,10 @@
     "summary": "A compact 14-inch laptop that is easy to carry to class and has a solid build for the price.",
     "stock_qty": 7,
     "release_year": 2023,
-    "use_cases": ["school", "office"],
-    "price_verified": false,
-    "price_source": "Approximate PH reference price (itsourcecode, mid-2026)"
+    "use_cases": [
+      "school",
+      "office"
+    ]
   },
   {
     "slug": "asus-vivobook-s15-k5504",
@@ -237,8 +251,216 @@
     "summary": "A sharp, smooth screen and 16GB of memory make this great for school, streaming, and light design work.",
     "stock_qty": 5,
     "release_year": 2023,
-    "use_cases": ["school", "office", "creating"],
-    "price_verified": false,
-    "price_source": "Approximate PH reference price (ProductNation, Lazada); older listing"
+    "use_cases": [
+      "school",
+      "office",
+      "creating"
+    ]
+  },
+  {
+    "slug": "asus-tuf-gaming-a15-fa506nf",
+    "brand": "ASUS",
+    "model": "TUF Gaming A15 (FA506NF)",
+    "category": "gaming",
+    "price_php": 43995,
+    "cpu": "AMD Ryzen 5 7535HS",
+    "gpu": "NVIDIA GeForce RTX 2050 4GB",
+    "ram_gb": 8,
+    "storage_gb": 512,
+    "display": "15.6-inch FHD, 144Hz",
+    "battery_hours": null,
+    "weight_kg": null,
+    "os": "Windows 11 Home",
+    "image_url": "/images/laptops/asus-tuf-gaming-a15-fa506nf.png",
+    "summary": "An affordable gaming laptop that handles popular games and is also fine for school.",
+    "stock_qty": 8,
+    "release_year": 2023,
+    "use_cases": [
+      "gaming",
+      "school"
+    ]
+  },
+  {
+    "slug": "asus-tuf-gaming-a15-fa506ncr",
+    "brand": "ASUS",
+    "model": "TUF Gaming A15 (FA506NCR)",
+    "category": "gaming",
+    "price_php": 49995,
+    "cpu": "AMD Ryzen 7 7435HS",
+    "gpu": "NVIDIA GeForce RTX 3050 4GB",
+    "ram_gb": 8,
+    "storage_gb": 512,
+    "display": "15.6-inch FHD, 144Hz",
+    "battery_hours": null,
+    "weight_kg": null,
+    "os": "Windows 11 Home",
+    "image_url": "/images/laptops/asus-tuf-gaming-a15-fa506ncr.png",
+    "summary": "A step up in power for smoother gaming, built tough for everyday carrying.",
+    "stock_qty": 3,
+    "release_year": 2023,
+    "use_cases": [
+      "gaming"
+    ]
+  },
+  {
+    "slug": "lenovo-loq-15arp10e",
+    "brand": "Lenovo",
+    "model": "LOQ Gaming Essential 15 (15ARP10E)",
+    "category": "gaming",
+    "price_php": 72995,
+    "cpu": "AMD Ryzen 7 7735HS",
+    "gpu": "NVIDIA GeForce RTX 4050 6GB",
+    "ram_gb": 16,
+    "storage_gb": 512,
+    "display": "15.6-inch FHD, 144Hz",
+    "battery_hours": null,
+    "weight_kg": null,
+    "os": "Windows 11 Home",
+    "image_url": "/images/laptops/lenovo-loq-15arp10e.png",
+    "summary": "Strong gaming performance with 16GB of memory, good for gaming and coding.",
+    "stock_qty": 6,
+    "release_year": 2025,
+    "use_cases": [
+      "gaming",
+      "programming"
+    ]
+  },
+  {
+    "slug": "lenovo-loq-15ahp11",
+    "brand": "Lenovo",
+    "model": "LOQ Gaming 15 (15AHP11)",
+    "category": "gaming",
+    "price_php": 88995,
+    "cpu": "AMD Ryzen 7 250",
+    "gpu": "NVIDIA GeForce RTX 5050 8GB",
+    "ram_gb": 16,
+    "storage_gb": 512,
+    "display": "15.3-inch WUXGA, 165Hz",
+    "battery_hours": null,
+    "weight_kg": null,
+    "os": "Windows 11 Home",
+    "image_url": "/images/laptops/lenovo-loq-15ahp11.png",
+    "summary": "A newer gaming laptop with a sharp, smooth screen for fast games.",
+    "stock_qty": 4,
+    "release_year": 2026,
+    "use_cases": [
+      "gaming",
+      "creating"
+    ]
+  },
+  {
+    "slug": "lenovo-loq-15iph11",
+    "brand": "Lenovo",
+    "model": "LOQ Gaming 15 (15IPH11)",
+    "category": "gaming",
+    "price_php": 130995,
+    "cpu": "Intel Core Ultra 7 356H",
+    "gpu": "NVIDIA GeForce RTX 5060 8GB",
+    "ram_gb": 16,
+    "storage_gb": 512,
+    "display": "15.3-inch WUXGA, 165Hz",
+    "battery_hours": null,
+    "weight_kg": null,
+    "os": "Windows 11 Home",
+    "image_url": "/images/laptops/lenovo-loq-15iph11.png",
+    "summary": "Top-tier power for demanding games and video editing.",
+    "stock_qty": 0,
+    "release_year": 2026,
+    "use_cases": [
+      "gaming",
+      "creating"
+    ]
+  },
+  {
+    "slug": "lenovo-thinkpad-e14-gen6-amd",
+    "brand": "Lenovo",
+    "model": "ThinkPad E14 Gen 6 (AMD)",
+    "category": "work",
+    "price_php": 66495,
+    "cpu": "AMD Ryzen 5 7535U",
+    "gpu": "AMD Radeon 660M",
+    "ram_gb": 16,
+    "storage_gb": 512,
+    "display": "14-inch WUXGA",
+    "battery_hours": null,
+    "weight_kg": null,
+    "os": "Windows 11 Pro",
+    "image_url": "/images/laptops/lenovo-thinkpad-e14-gen6-amd.png",
+    "summary": "A dependable business laptop with a great keyboard, made for long workdays.",
+    "stock_qty": 9,
+    "release_year": 2024,
+    "use_cases": [
+      "office",
+      "programming"
+    ]
+  },
+  {
+    "slug": "lenovo-thinkpad-e14-gen6-intel",
+    "brand": "Lenovo",
+    "model": "ThinkPad E14 Gen 6 (Intel)",
+    "category": "work",
+    "price_php": 73495,
+    "cpu": "Intel Core Ultra 5 125U",
+    "gpu": "Intel Graphics",
+    "ram_gb": 16,
+    "storage_gb": 512,
+    "display": "14-inch WUXGA",
+    "battery_hours": null,
+    "weight_kg": 1.43,
+    "os": "Windows 11 Pro",
+    "image_url": "/images/laptops/lenovo-thinkpad-e14-gen6-intel.png",
+    "summary": "A light, tough business laptop for meetings, spreadsheets, and travel.",
+    "stock_qty": 2,
+    "release_year": 2024,
+    "use_cases": [
+      "office",
+      "programming"
+    ]
+  },
+  {
+    "slug": "hp-envy-x360-14",
+    "brand": "HP",
+    "model": "Envy x360 14",
+    "category": "two_in_one",
+    "price_php": 63490,
+    "cpu": "AMD Ryzen 7 8840HS",
+    "gpu": "AMD Radeon Graphics",
+    "ram_gb": 16,
+    "storage_gb": 512,
+    "display": "14-inch WUXGA touchscreen",
+    "battery_hours": null,
+    "weight_kg": null,
+    "os": "Windows 11 Home",
+    "image_url": "/images/laptops/hp-envy-x360-14.png",
+    "summary": "Flips into a tablet. Great for note-taking, drawing, and presentations.",
+    "stock_qty": 5,
+    "release_year": 2024,
+    "use_cases": [
+      "school",
+      "creating",
+      "office"
+    ]
+  },
+  {
+    "slug": "lenovo-100e-chromebook-gen4",
+    "brand": "Lenovo",
+    "model": "100e Chromebook Gen 4",
+    "category": "chromebook",
+    "price_php": 15995,
+    "cpu": "Intel N100",
+    "gpu": "Intel UHD Graphics",
+    "ram_gb": 8,
+    "storage_gb": 64,
+    "display": "11.6-inch HD touchscreen",
+    "battery_hours": null,
+    "weight_kg": null,
+    "os": "ChromeOS",
+    "image_url": "/images/laptops/lenovo-100e-chromebook-gen4.png",
+    "summary": "A simple, low-cost laptop for web browsing, Google Docs, and online classes.",
+    "stock_qty": 20,
+    "release_year": 2024,
+    "use_cases": [
+      "school"
+    ]
   }
 ]

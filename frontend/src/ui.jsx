@@ -26,12 +26,15 @@ export function Nav() {
   </header>);
 }
 
-export const Footer = () => (
+export function Footer() {
+  const { apiOnline } = useStore();
+  return (
   <footer className="foot"><div className="w row between small">
-    <span className="m">Not sure? Ask our Help Assistant. Real prices in PHP, in-stock laptops only.</span>
+    <span className="m">Not sure? Ask our Help Assistant. Real prices in PHP, in-stock laptops only. {apiOnline ? '● Connected to Zenith API (MySQL)' : '○ Offline: showing sample data'}</span>
     <span className="row"><Link to="/help">Delivery</Link><Link to="/help">Payment</Link><Link to="/help">Warranty</Link></span>
   </div></footer>
-);
+  );
+}
 
 export function Photo({ l, h = 130 }) {
   const [bad, setBad] = useState(false);

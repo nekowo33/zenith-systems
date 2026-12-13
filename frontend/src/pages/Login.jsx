@@ -6,12 +6,12 @@ export default function Login() {
   const { login, register } = useStore(), go = useNavigate(), [sp] = useSearchParams();
   const [mode, setMode] = useState('login'), [f, setF] = useState({ name: '', email: '', pw: '' }), [err, setErr] = useState('');
   const set = k => e => setF({ ...f, [k]: e.target.value });
-  const submit = e => {
+  const submit = async e => {
     e.preventDefault(); const email = f.email.trim().toLowerCase();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return setErr('Please enter a valid email address.');
-    if (f.pw.length < 6) return setErr('Password must be at least 6 characters.');
+    if (f.pw.length < 8) return setErr('Password must be at least 8 characters.');
     if (mode === 'reg' && !f.name.trim()) return setErr('Please enter your name.');
-    const m = mode === 'reg' ? register(f.name.trim(), email, f.pw) : login(email, f.pw);
+    const m = await (mode === 'reg' ? register(f.name.trim(), email, f.pw) : login(email, f.pw));
     if (m) return setErr(m); go(sp.get('next') || '/');
   };
   return (<div className="w" style={{ maxWidth: 460, padding: '40px 24px' }}>

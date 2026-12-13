@@ -9,7 +9,7 @@ const GROUPS = [
   ['Brand', l => l.brand],
   ['GPU', l => (l.gpu || '').match(/RTX \d+/)?.[0] || 'Integrated'],
   ['Processor', l => l.cpu],
-  ['Screen size', l => (l.display || '').match(/[\d.]+(?=-inch)/)?.[0] + '"' || 'Not listed'],
+  ['Screen size', l => { const m = (l.display || '').match(/([\d.]+)\s*(?:-inch|")/); return m ? m[1] + '"' : 'Not listed'; }],
   ['On-board RAM', l => l.ramGb + 'GB'],
   ['HDD/SSD storage', l => storageLabel(l.storageGb)],
   ['Screen technology', l => /OLED/.test(l.display || '') ? 'OLED' : /Retina/.test(l.display || '') ? 'Retina' : /IPS/.test(l.display || '') ? 'IPS' : 'Standard'],

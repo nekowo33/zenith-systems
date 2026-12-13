@@ -6,7 +6,7 @@ const { errorHandler, notFound } = require('./middleware/error');
 
 const app = express();
 
-app.use(cors({ origin: ['http://localhost:5173', 'http://127.0.0.1:5500'] }));
+app.use(cors({ origin: ['http://localhost:5173', 'http://127.0.0.1:5173', 'http://localhost:4173', 'http://127.0.0.1:5500'] }));
 app.use(express.json());
 
 // Static laptop images: /images/laptops/<slug>.png (a missing file just returns a JSON 404)

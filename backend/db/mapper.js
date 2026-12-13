@@ -12,6 +12,7 @@ const numOrNull = (v) => (v === null || v === undefined ? null : Number(v));
 function toLaptop(r, useCases = []) {
   return {
     id: r.id,
+    slug: r.slug,
     brand: r.brand,
     model: r.model,
     category: r.category,
