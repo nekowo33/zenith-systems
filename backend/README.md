@@ -7,6 +7,7 @@ REST API for an online laptop store (prices in PHP). Node.js + Express, MySQL (`
 1. **Install** – `npm install`
 2. **Configure** – copy `.env.example` to `.env` and fill it in (`PORT`, `DB_HOST`, `DB_USER`, `DB_PASSWORD`, `DB_NAME=zenith_db`, `JWT_SECRET`).
 3. **Create the database and tables** – `mysql -u root -p < db/schema.sql` (or paste `db/schema.sql` into phpMyAdmin's SQL tab). It creates `zenith_db`.
+3b. **Already have the database from before?** Run `npm run migrate` instead. It adds the new order columns and the `addresses` table without touching your data (safe to run twice).
 4. **Add your data** – put your `laptops.json` in `db/`, then run `npm run seed`.
    - Safe to re-run: laptops are upserted by `slug`, no duplicates. Extra keys (`price_verified`, `price_source`, ...) are ignored.
    - Re-seeding resets `stock_qty` to what is in the JSON.
@@ -90,13 +91,24 @@ Notes: only active, in-stock laptops matching `use`. Budget tiers: under30k `< 3
 
 **DELETE /api/cart/:itemId** – e.g. `/api/cart/5` → updated cart · 404 if not found
 
+### Addresses (auth required)
+
+**GET /api/addresses** → `{ "addresses": [ { "id": 1, "label": "Catarman", "first": "Maria", "middle": "S", "last": "Cruz", "mobile": "9171234567", "backup": null, "street": "...", "subdivision": "...", "zip": "6400", "city": "...", "province": "...", "country": "Philippines", "region": "Visayas" } ] }`
+
+**POST /api/addresses** – same fields as above (without `id`). `first`, `last`, `mobile` (10 digits starting with 9), `street`, `city`, `province` and `region` are required; `region` must be one of the delivery regions. 201 → `{ "address": {...} }` · 400 on bad input (max 10 saved addresses)
+
+**DELETE /api/addresses/:id** → `{ "ok": true }` · 404 if it is not yours
+
 ### Orders (auth required)
 
-**POST /api/orders** – no body. Checks out the whole cart in one transaction (verify stock, create order + items, reduce stock, clear cart; rolls back on any failure).
-201 → `{ "orderId": 3, "totalPhp": 65980, "status": "pending" }` · 400 if the cart is empty or stock is insufficient
-
-**GET /api/orders**
+**POST /api/orders** – checks out the whole cart in one transaction (verify stock, work out the totals, create order + items, save delivery details, reduce stock, clear cart; rolls back on any failure). The **server** calculates subtotal, discount, delivery fee and total.
 ```json
-{ "orders": [ { "id": 3, "totalPhp": 65980, "status": "pending", "createdAt": "2026-10-20T12:00:00.000Z",
-    "items": [ { "id": 7, "quantity": 2, "unitPricePhp": 32990, "laptop": LaptopObject } ] } ] }
+{ "paymentMethod": "E-Wallet", "promoCode": "ZENITH5",
+  "address": { "first": "Maria", "middle": "S", "last": "Cruz", "mobile": "9171234567", "backup": "", "street": "12 Rizal St",
+               "subdivision": "Sunrise Village", "zip": "6400", "city": "Catarman", "province": "Northern Samar", "country": "Philippines", "region": "Visayas" } }
 ```
+201 → `{ "orderId": 2, "subtotalPhp": 158980, "discountPhp": 7949, "deliveryFeePhp": 200, "totalPhp": 151231, "status": "pending", "branch": "Cebu branch" }`
+400 if the cart is empty, stock is insufficient, `paymentMethod` is not `Debit/Credit Card` or `E-Wallet` (no cash on delivery), the promo code is invalid, or the address is invalid.
+Delivery fees by region: Metro Manila 150, Luzon (outside Metro Manila) 250, Visayas 200, Mindanao 250 (see `config.js`).
+
+**GET /api/orders** → the customer's orders, newest first, each with `subtotalPhp`, `discountPhp`, `deliveryFeePhp`, `promoCode`, `paymentMethod`, `region`, `branch`, `shipping { name, phone, backupPhone, address }`, `status`, `createdAt` and `items [ { id, quantity, unitPricePhp, laptop } ]`.

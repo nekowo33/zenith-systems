@@ -1,8 +1,19 @@
 const pool = require('../db/pool');
 const { hydrate } = require('../db/mapper');
 const { HttpError, wrap } = require('../middleware/error');
+const { cleanAddress } = require('../middleware/validate');
+const { REGIONS, PROMOS, PAYMENTS } = require('../config');
 
+// POST /api/orders  body: { paymentMethod, promoCode?, address: {...} }
+// The server works out subtotal, discount, delivery fee and total itself, then saves everything in one transaction.
 exports.checkout = wrap(async (req, res) => {
+  const body = req.body || {};
+  if (!PAYMENTS.includes(body.paymentMethod)) throw new HttpError(400, `paymentMethod must be one of: ${PAYMENTS.join(', ')}`);
+  const a = cleanAddress(body.address);
+  const region = REGIONS.find((r) => r.name === a.region);
+  const promoCode = typeof body.promoCode === 'string' ? body.promoCode.trim().toUpperCase() : '';
+  if (promoCode && !Object.prototype.hasOwnProperty.call(PROMOS, promoCode)) throw new HttpError(400, 'That promo code is not valid');
+
   const conn = await pool.getConnection();
   try {
     await conn.beginTransaction();
@@ -16,15 +27,25 @@ exports.checkout = wrap(async (req, res) => {
     );
     if (!items.length) throw new HttpError(400, 'Your cart is empty');
 
-    let total = 0;
+    let subtotal = 0;
     for (const it of items) {
       if (!it.is_active) throw new HttpError(400, `${it.brand} ${it.model} is no longer available`);
       if (it.quantity > it.stock_qty)
         throw new HttpError(400, `Not enough stock for ${it.brand} ${it.model} (only ${it.stock_qty} left)`);
-      total += it.price_php * it.quantity;
+      subtotal += it.price_php * it.quantity;
     }
+    const discount = promoCode ? Math.round(subtotal * PROMOS[promoCode]) : 0;
+    const fee = region.fee;
+    const total = subtotal - discount + fee;
 
-    const [order] = await conn.query('INSERT INTO orders (user_id, total_php) VALUES (?, ?)', [req.user.id, total]);
+    const [order] = await conn.query(
+      `INSERT INTO orders (user_id, total_php, subtotal_php, discount_php, delivery_fee_php, promo_code, payment_method,
+         region, branch, ship_name, ship_phone, ship_backup_phone, ship_address)
+       VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)`,
+      [req.user.id, total, subtotal, discount, fee, promoCode || null, body.paymentMethod, region.name, region.branch,
+        [a.first, a.middle, a.last].filter(Boolean).join(' '), '+63' + a.mobile, a.backup ? '+63' + a.backup : null,
+        [a.street, a.subdivision, a.city, a.province, a.zip, a.country].filter(Boolean).join(', ')]
+    );
     for (const it of items) {
       await conn.query(
         'INSERT INTO order_items (order_id, laptop_id, quantity, unit_price_php) VALUES (?, ?, ?, ?)',
@@ -39,7 +60,10 @@ exports.checkout = wrap(async (req, res) => {
     await conn.query('DELETE FROM cart_items WHERE user_id = ?', [req.user.id]);
 
     await conn.commit();
-    res.status(201).json({ orderId: order.insertId, totalPhp: total, status: 'pending' });
+    res.status(201).json({
+      orderId: order.insertId, subtotalPhp: subtotal, discountPhp: discount, deliveryFeePhp: fee,
+      totalPhp: total, status: 'pending', branch: region.branch,
+    });
   } catch (err) {
     await conn.rollback();
     throw err;
@@ -49,10 +73,7 @@ exports.checkout = wrap(async (req, res) => {
 });
 
 exports.list = wrap(async (req, res) => {
-  const [orders] = await pool.query(
-    'SELECT id, total_php, status, created_at FROM orders WHERE user_id = ? ORDER BY id DESC',
-    [req.user.id]
-  );
+  const [orders] = await pool.query('SELECT * FROM orders WHERE user_id = ? ORDER BY id DESC', [req.user.id]);
   if (!orders.length) return res.json({ orders: [] });
 
   const [rows] = await pool.query(
@@ -77,6 +98,14 @@ exports.list = wrap(async (req, res) => {
     orders: orders.map((o) => ({
       id: o.id,
       totalPhp: o.total_php,
+      subtotalPhp: o.subtotal_php || o.total_php,
+      discountPhp: o.discount_php,
+      deliveryFeePhp: o.delivery_fee_php,
+      promoCode: o.promo_code,
+      paymentMethod: o.payment_method,
+      region: o.region,
+      branch: o.branch,
+      shipping: { name: o.ship_name, phone: o.ship_phone, backupPhone: o.ship_backup_phone, address: o.ship_address },
       status: o.status,
       createdAt: new Date(o.created_at).toISOString(),
       items: byOrder.get(o.id) || [],

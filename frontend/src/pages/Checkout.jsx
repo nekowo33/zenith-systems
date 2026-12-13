@@ -60,8 +60,9 @@ export default function Checkout() {
   const sub = items.reduce((s, x) => s + x.q * x.l.pricePhp, 0), disc = Math.round(sub * (PROMOS[promo] || 0)), fee = region?.fee || 0, total = sub - disc + fee;
   const confirm = async () => {
     const m = check(f) || (!pay && 'Please choose a payment method.'); if (m) { setErr(m); window.scrollTo(0, 0); return; }
-    const addr = toAddress(f); if (keep && !f.id) saveAddr(addr);
+    const addr = toAddress(f);
     try {
+      if (keep && !f.id) await saveAddr(addr);
       const id = await placeOrder({ items: items.map(x => ({ id: x.l.id, model: x.l.brand + ' ' + x.l.model, q: x.q, price: x.l.pricePhp })), sub, disc, fee, total, pay, addr, branch: region.branch });
       go('/order/' + id);
     } catch (e) { setErr(e.message); window.scrollTo(0, 0); }

@@ -16,7 +16,7 @@ export default function Profile() {
       {myAddrs.length === 0 && <p className="m">No saved addresses yet.</p>}
       {myAddrs.map(a => <div key={a.id} className="card row between" style={{ marginBottom: 10 }}><div><b>{a.label}</b><br />{a.name} · {a.phone}<br />{a.address} ({a.region})</div>
         <button className="ghost sm" onClick={() => delAddr(a.id)}>Delete</button></div>)}
-      {adding ? <div className="card"><AddressForm onSave={a => { saveAddr(a); setAdding(false); }} /></div> : <button className="btn" onClick={() => setAdding(true)}>+ Add address</button>}</div>}
+      {adding ? <div className="card"><AddressForm onSave={async a => { if (await saveAddr(a)) setAdding(false); }} /></div> : <button className="btn" onClick={() => setAdding(true)}>+ Add address</button>}</div>}
     {tab === 'orders' && (orders.length ? orders.map(o => <Link to={`/order/${o.id}`} key={o.id} className="card row between" style={{ marginBottom: 10 }}>
       <span><b>{o.id}</b><br /><span className="m small">{new Date(o.date).toLocaleDateString('en-PH')} · {o.items.length} item(s)</span></span><b>{fmt(o.total)}</b></Link>)
       : <p className="m">No orders yet.</p>)}

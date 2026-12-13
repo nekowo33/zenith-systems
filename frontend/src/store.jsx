@@ -1,4 +1,4 @@
-// Global app state. Laptops, accounts (JWT) and orders go through the Zenith REST API (Express + MySQL).
+// Global app state. Laptops, accounts (JWT), addresses and orders all go through the Zenith REST API (Express + MySQL).
 // If the API is offline, the site falls back to the sample catalog in data.js so it never shows a blank page.
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { LAPTOPS } from './data.js';
@@ -21,6 +21,21 @@ async function api(path, { method = 'GET', body, token } = {}) {
   return d;
 }
 
+const pad = n => 'ZS-' + String(n).padStart(5, '0');
+// API order -> the shape the Order and Profile pages show
+const mapOrder = o => ({
+  id: pad(o.id), dbId: o.id, status: o.status, date: o.createdAt, promo: o.promoCode,
+  items: o.items.map(i => ({ id: i.laptop.id, model: i.laptop.brand + ' ' + i.laptop.model, q: i.quantity, price: i.unitPricePhp })),
+  sub: o.subtotalPhp, disc: o.discountPhp, fee: o.deliveryFeePhp, total: o.totalPhp,
+  pay: o.paymentMethod || 'Not recorded', branch: o.branch || 'nearest branch', region: o.region,
+  addr: { name: o.shipping?.name || 'Customer', phone: o.shipping?.phone, address: o.shipping?.address },
+});
+// API address -> the shape the Checkout form and Profile page use
+const mapAddr = a => ({
+  ...a, name: [a.first, a.middle, a.last].filter(Boolean).join(' '), phone: '+63' + a.mobile,
+  address: [a.street, a.subdivision, a.city, a.province, a.zip, a.country].filter(Boolean).join(', '),
+});
+
 function useLocal(key, init) {
   const [v, setV] = useState(() => { try { return JSON.parse(localStorage.getItem(key)) ?? init; } catch { return init; } });
   useEffect(() => { localStorage.setItem(key, JSON.stringify(v)); }, [key, v]);
@@ -37,9 +52,9 @@ export function StoreProvider({ children }) {
   const [cmp, setCmp] = useLocal('zs_cmp', []);
   const [quiz, setQuiz] = useLocal('zs_quiz', {});
   const [promo, setPromo] = useLocal('zs_promo', '');
-  const [orders, setOrders] = useLocal('zs_orders', []);
+  const [orders, setOrders] = useState([]), [ordersReady, setOrdersReady] = useState(false);
+  const [myAddrs, setMyAddrs] = useState([]);
   const [reviews, setReviews] = useLocal('zs_reviews', {});
-  const [addrs, setAddrs] = useLocal('zs_addrs', {});
 
   useEffect(() => { document.documentElement.dataset.theme = theme; }, [theme]);
 
@@ -71,22 +86,44 @@ export function StoreProvider({ children }) {
   const login = (email, pw) => signIn('/auth/login', { email, password: pw });
   const logout = () => { setUser(null); setToken(null); };
 
-  const myAddrs = user ? addrs[user.email] || [] : [];
-  const saveAddr = a => { const x = { ...a, id: Date.now() }; setAddrs(m => ({ ...m, [user.email]: [...(m[user.email] || []), x] })); return x; };
-  const delAddr = id => setAddrs(m => ({ ...m, [user.email]: (m[user.email] || []).filter(a => a.id !== id) }));
+  // GET /api/orders and GET /api/addresses: a logged-in person's history lives in the database, so it follows them to any device.
+  const loadOrders = useCallback(async () => {
+    const d = await api('/orders', { token }); setOrders(d.orders.map(mapOrder)); setOrdersReady(true);
+  }, [token]);
+  const loadAddrs = useCallback(async () => {
+    const d = await api('/addresses', { token }); setMyAddrs(d.addresses.map(mapAddr));
+  }, [token]);
+  useEffect(() => {
+    if (!token) { setOrders([]); setOrdersReady(false); setMyAddrs([]); return; }
+    const expired = e => { if (/token/i.test(e.message)) logout(); };
+    loadOrders().catch(expired); loadAddrs().catch(expired);
+  }, [token]); // eslint-disable-line
+
+  // POST /api/addresses and DELETE /api/addresses/:id
+  const saveAddr = async a => {
+    const { first, middle, last, mobile, backup, street, subdivision, zip, city, province, country, region, label } = a;
+    try { await api('/addresses', { method: 'POST', token, body: { first, middle, last, mobile, backup, street, subdivision, zip, city, province, country, region, label } }); await loadAddrs(); return true; }
+    catch (e) { alert(e.message); return false; }
+  };
+  const delAddr = async id => { try { await api('/addresses/' + id, { method: 'DELETE', token }); await loadAddrs(); } catch (e) { alert(e.message); } };
 
   // Checkout: copy the cart to the server (/api/cart), then POST /api/orders runs one DB transaction
-  // (check stock, create order + items, reduce stock, clear cart). Delivery, payment, and address stay on this device.
+  // (check stock, work out the totals, save order + items + delivery details, reduce stock, clear cart).
   const placeOrder = async o => {
     if (!token) throw new Error('Please log in again to place your order.');
     const server = await api('/cart', { token });
     for (const it of server.items) await api('/cart/' + it.id, { method: 'DELETE', token });
     for (const c of cart) await api('/cart', { method: 'POST', token, body: { laptopId: c.id, quantity: c.q } });
-    const res = await api('/orders', { method: 'POST', token });
-    const order = { ...o, id: 'ZS-' + String(res.orderId).padStart(5, '0'), dbId: res.orderId, email: user.email, date: new Date().toISOString() };
-    setOrders(os => [order, ...os]); setCart([]); setPromo('');
+    const a = o.addr;
+    const res = await api('/orders', { method: 'POST', token, body: {
+      paymentMethod: o.pay, promoCode: promo,
+      address: { first: a.first, middle: a.middle, last: a.last, mobile: a.mobile, backup: a.backup, street: a.street, subdivision: a.subdivision,
+        zip: a.zip, city: a.city, province: a.province, country: a.country, region: a.region },
+    } });
+    setCart([]); setPromo('');
+    await loadOrders();
     loadLaptops(); // stock numbers now come back reduced from the database
-    return order.id;
+    return pad(res.orderId);
   };
   const addReview = (id, r) => setReviews(m => ({ ...m, [id]: [r, ...(m[id] || [])] }));
 
@@ -94,7 +131,7 @@ export function StoreProvider({ children }) {
     laptops, apiOnline, find, theme, setTheme, user, logout, register, login,
     cart, cartCount: cart.reduce((s, c) => s + c.q, 0), addToCart, setQty, promo, setPromo,
     cmp, toggleCmp, clearCmp: () => setCmp([]), quiz, setQuiz,
-    myAddrs, saveAddr, delAddr, orders: orders.filter(o => o.email === user?.email), placeOrder, reviews, addReview,
+    myAddrs, saveAddr, delAddr, orders, ordersReady, placeOrder, reviews, addReview,
   };
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
