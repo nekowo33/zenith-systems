@@ -14,6 +14,9 @@ async function main() {
       'SELECT 1 FROM information_schema.columns WHERE table_schema = ? AND table_name = ? AND column_name = ?', [db, 'orders', name]);
     if (!r.length) { await pool.query(`ALTER TABLE orders ADD COLUMN ${name} ${def}`); console.log('Added orders.' + name); }
   }
+  const [hasRole] = await pool.query(
+    'SELECT 1 FROM information_schema.columns WHERE table_schema = ? AND table_name = ? AND column_name = ?', [db, 'users', 'role']);
+  if (!hasRole.length) { await pool.query("ALTER TABLE users ADD COLUMN role VARCHAR(20) NOT NULL DEFAULT 'customer'"); console.log('Added users.role'); }
   await pool.query('UPDATE orders SET subtotal_php = total_php WHERE subtotal_php = 0');
   await pool.query(`CREATE TABLE IF NOT EXISTS addresses (
     id INT AUTO_INCREMENT PRIMARY KEY,

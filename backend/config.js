@@ -9,4 +9,8 @@ module.exports = {
   PROMOS: { ZENITH5: 0.05 }, // code -> discount rate
   PAYMENTS: ['Debit/Credit Card', 'E-Wallet'], // no cash on delivery
   MAX_ADDRESSES: 10,
+  LOW_STOCK: 5,
+  // Order status flow: an order can only move forward along these arrows (or be cancelled early).
+  ORDER_STATUSES: ['pending', 'paid', 'shipped', 'delivered', 'cancelled'],
+  NEXT_STATUS: { pending: ['paid', 'cancelled'], paid: ['shipped', 'cancelled'], shipped: ['delivered'], delivered: [], cancelled: [] },
 };

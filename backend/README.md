@@ -112,3 +112,21 @@ Notes: only active, in-stock laptops matching `use`. Budget tiers: under30k `< 3
 Delivery fees by region: Metro Manila 150, Luzon (outside Metro Manila) 250, Visayas 200, Mindanao 250 (see `config.js`).
 
 **GET /api/orders** → the customer's orders, newest first, each with `subtotalPhp`, `discountPhp`, `deliveryFeePhp`, `promoCode`, `paymentMethod`, `region`, `branch`, `shipping { name, phone, backupPhone, address }`, `status`, `createdAt` and `items [ { id, quantity, unitPricePhp, laptop } ]`.
+
+### Admin (admin role required)
+
+Every `/api/admin` route needs a valid token **and** the `admin` role (the server checks the role in the database on every request: no token → 401, customer → 403).
+Make an admin account with `npm run make-admin -- admin@zenith.ph Admin12345` (creates it) or `npm run make-admin -- someone@email.com` (promotes an existing account).
+
+**GET /api/admin/stats** → `{ "orders": 4, "revenuePhp": 447331, "customers": 1, "byStatus": { "pending": 2, "paid": 0, "shipped": 0, "delivered": 1, "cancelled": 1 }, "lowStock": 8, "outOfStock": 2 }` (revenue ignores cancelled orders)
+
+**GET /api/admin/orders?status=pending** → every customer's orders, newest first, with `customer { name, email }`, items, delivery details and `status`. `status` is optional (`pending`, `paid`, `shipped`, `delivered`, `cancelled`).
+
+**PATCH /api/admin/orders/:id/status** – `{ "status": "paid" }` → `{ "id": 3, "status": "paid" }`
+Orders only move forward: `pending → paid → shipped → delivered`, and `pending` or `paid` can be `cancelled`. Anything else returns 400 (for example "An order that is delivered cannot be changed to cancelled"). Cancelling puts the laptops back into stock inside the same transaction.
+
+**GET /api/admin/laptops** → the whole catalog, including hidden laptops, with `pricePhp`, `stockQty`, `isActive`.
+
+**PATCH /api/admin/laptops/:id** – any of `{ "stockQty": 12, "pricePhp": 45990, "isActive": false }` → `{ "laptop": {...} }`. 400 on invalid values or an empty body, 404 for an unknown laptop. Past orders keep the price they were bought at, and a laptop with `isActive: false` disappears from the store.
+
+Customers see their order's `status` in `GET /api/orders`.

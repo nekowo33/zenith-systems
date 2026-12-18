@@ -18,7 +18,7 @@ export default function Profile() {
         <button className="ghost sm" onClick={() => delAddr(a.id)}>Delete</button></div>)}
       {adding ? <div className="card"><AddressForm onSave={async a => { if (await saveAddr(a)) setAdding(false); }} /></div> : <button className="btn" onClick={() => setAdding(true)}>+ Add address</button>}</div>}
     {tab === 'orders' && (orders.length ? orders.map(o => <Link to={`/order/${o.id}`} key={o.id} className="card row between" style={{ marginBottom: 10 }}>
-      <span><b>{o.id}</b><br /><span className="m small">{new Date(o.date).toLocaleDateString('en-PH')} · {o.items.length} item(s)</span></span><b>{fmt(o.total)}</b></Link>)
+      <span><b>{o.id}</b><br /><span className="m small">{new Date(o.date).toLocaleDateString('en-PH')} · {o.items.length} item(s) · <b style={{ textTransform: 'capitalize' }}>{o.status}</b></span></span><b>{fmt(o.total)}</b></Link>)
       : <p className="m">No orders yet.</p>)}
   </div>);
 }

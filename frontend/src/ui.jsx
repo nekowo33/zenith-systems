@@ -21,6 +21,7 @@ export function Nav() {
       <NavLink to="/quiz" className={on}>Find My Laptop</NavLink>
       <NavLink to="/browse" className={on}>Browse</NavLink>
       <NavLink to="/compare" className={on}>Compare ({cmp.length})</NavLink>
+      {user?.role === 'admin' && <NavLink to="/admin" className={on}>Admin</NavLink>}
       <NavLink to="/help" className={({ isActive }) => 'right' + (isActive ? ' on' : '')}>Help &amp; Support</NavLink>
     </div></nav>
   </header>);

@@ -79,7 +79,7 @@ export function StoreProvider({ children }) {
   const signIn = async (path, body) => {
     try {
       const d = await api(path, { method: 'POST', body });
-      setToken(d.token); setUser({ name: d.user.fullName, email: d.user.email }); return '';
+      setToken(d.token); setUser({ name: d.user.fullName, email: d.user.email, role: d.user.role }); return '';
     } catch (e) { return e.message; }
   };
   const register = (name, email, pw) => signIn('/auth/register', { fullName: name, email, password: pw });
@@ -97,6 +97,8 @@ export function StoreProvider({ children }) {
     if (!token) { setOrders([]); setOrdersReady(false); setMyAddrs([]); return; }
     const expired = e => { if (/token/i.test(e.message)) logout(); };
     loadOrders().catch(expired); loadAddrs().catch(expired);
+    // GET /api/auth/me keeps the name and role fresh (for example right after someone is made an admin)
+    api('/auth/me', { token }).then(d => setUser({ name: d.user.fullName, email: d.user.email, role: d.user.role })).catch(expired);
   }, [token]); // eslint-disable-line
 
   // POST /api/addresses and DELETE /api/addresses/:id
@@ -128,7 +130,7 @@ export function StoreProvider({ children }) {
   const addReview = (id, r) => setReviews(m => ({ ...m, [id]: [r, ...(m[id] || [])] }));
 
   const value = {
-    laptops, apiOnline, find, theme, setTheme, user, logout, register, login,
+    laptops, apiOnline, find, call: (path, opts) => api(path, { ...opts, token }), reloadLaptops: loadLaptops, theme, setTheme, user, logout, register, login,
     cart, cartCount: cart.reduce((s, c) => s + c.q, 0), addToCart, setQty, promo, setPromo,
     cmp, toggleCmp, clearCmp: () => setCmp([]), quiz, setQuiz,
     myAddrs, saveAddr, delAddr, orders, ordersReady, placeOrder, reviews, addReview,

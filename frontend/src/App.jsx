@@ -13,12 +13,14 @@ import Order from './pages/Order.jsx';
 import Login from './pages/Login.jsx';
 import Profile from './pages/Profile.jsx';
 import Help from './pages/Help.jsx';
+import Admin from './pages/Admin.jsx';
 
 function ScrollTop() { const { pathname } = useLocation(); useEffect(() => { window.scrollTo(0, 0); }, [pathname]); return null; }
 
-export default function App() {
-  return (<StoreProvider>
-    <ScrollTop /><Nav />
+function Shell() {
+  const admin = useLocation().pathname.startsWith('/admin');
+  return (<>
+    <ScrollTop />{!admin && <Nav />}
     <main>
       <Routes>
         <Route path="/" element={<Home />} /><Route path="/browse" element={<Browse />} />
@@ -26,9 +28,11 @@ export default function App() {
         <Route path="/compare" element={<Compare />} /><Route path="/cart" element={<Cart />} />
         <Route path="/checkout" element={<Checkout />} /><Route path="/order/:id" element={<Order />} />
         <Route path="/login" element={<Login />} /><Route path="/profile" element={<Profile />} />
-        <Route path="/help" element={<Help />} /><Route path="*" element={<Navigate to="/" />} />
+        <Route path="/help" element={<Help />} /><Route path="/admin/*" element={<Admin />} /><Route path="*" element={<Navigate to="/" />} />
       </Routes>
     </main>
-    <Footer />
-  </StoreProvider>);
+    {!admin && <Footer />}
+  </>);
 }
+
+export default function App() { return <StoreProvider><Shell /></StoreProvider>; }

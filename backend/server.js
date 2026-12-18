@@ -18,6 +18,7 @@ app.use('/api/quiz', require('./routes/quiz'));
 app.use('/api/cart', require('./routes/cart'));
 app.use('/api/addresses', require('./routes/addresses'));
 app.use('/api/orders', require('./routes/orders'));
+app.use('/api/admin', require('./routes/admin'));
 
 app.use(notFound);
 app.use(errorHandler);
