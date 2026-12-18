@@ -1,35 +1,41 @@
-const pool = require('./pool');
-const { hydrate } = require('./mapper');
+const { query } = require('./pool');
 
-// Turns order rows into API objects with their items and laptops attached (2 queries total).
+// Turns order rows into API objects with their items and status history attached (2 extra queries, not 1 per order).
 async function shapeOrders(orders) {
   if (!orders.length) return [];
-  const [rows] = await pool.query(
-    `SELECT l.*, oi.id AS item_id, oi.order_id, oi.quantity AS item_quantity, oi.unit_price_php
+  const ids = orders.map((o) => o.id);
+  const items = await query(
+    `SELECT oi.id, oi.order_id, oi.quantity, oi.unit_price_php, l.id AS laptop_id, l.slug, l.brand, l.model, l.image_url
      FROM order_items oi JOIN laptops l ON l.id = oi.laptop_id
-     WHERE oi.order_id IN (?) ORDER BY oi.id`,
-    [orders.map((o) => o.id)]
-  );
-  const laptops = await hydrate(rows);
-  const byOrder = new Map();
-  rows.forEach((r, i) => {
-    if (!byOrder.has(r.order_id)) byOrder.set(r.order_id, []);
-    byOrder.get(r.order_id).push({ id: r.item_id, quantity: r.item_quantity, unitPricePhp: r.unit_price_php, laptop: laptops[i] });
-  });
+     WHERE oi.order_id = ANY($1::int[]) ORDER BY oi.id`, [ids]);
+  const history = await query(
+    `SELECT order_id, status, note, changed_at FROM order_status_history
+     WHERE order_id = ANY($1::int[]) ORDER BY changed_at, id`, [ids]);
+
+  const group = (rows, map) => rows.reduce((m, r) => m.set(r.order_id, [...(m.get(r.order_id) || []), map(r)]), new Map());
+  const itemsBy = group(items, (r) => ({
+    id: r.id, quantity: r.quantity, unitPricePhp: r.unit_price_php,
+    laptop: { id: r.laptop_id, slug: r.slug, brand: r.brand, model: r.model, imageUrl: r.image_url },
+  }));
+  const historyBy = group(history, (r) => ({ status: r.status, note: r.note, at: r.changed_at }));
+
   return orders.map((o) => ({
     id: o.id,
-    totalPhp: o.total_php,
-    subtotalPhp: o.subtotal_php || o.total_php,
+    subtotalPhp: o.subtotal_php,
     discountPhp: o.discount_php,
     deliveryFeePhp: o.delivery_fee_php,
+    totalPhp: o.total_php,
     promoCode: o.promo_code,
     paymentMethod: o.payment_method,
     region: o.region,
     branch: o.branch,
     shipping: { name: o.ship_name, phone: o.ship_phone, backupPhone: o.ship_backup_phone, address: o.ship_address },
     status: o.status,
-    createdAt: new Date(o.created_at).toISOString(),
-    items: byOrder.get(o.id) || [],
+    createdAt: o.created_at,
+    updatedAt: o.updated_at,
+    items: itemsBy.get(o.id) || [],
+    history: historyBy.get(o.id) || [],
+    ...(o.customer_name ? { customer: { name: o.customer_name, email: o.customer_email } } : {}),
   }));
 }
 

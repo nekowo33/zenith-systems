@@ -1,11 +1,12 @@
 const { HttpError } = require('./error');
+const { REGIONS } = require('../config');
 
 // Positive integer from a number or digit-string, else null.
 function toPosInt(v) {
   if (typeof v === 'number') return Number.isInteger(v) && v >= 1 ? v : null;
   if (typeof v === 'string' && /^\d+$/.test(v.trim())) {
     const n = Number(v);
-    return n >= 1 ? n : null;
+    return n >= 1 && n <= 2147483647 ? n : null;
   }
   return null;
 }
@@ -19,14 +20,11 @@ function str(v, name) {
 // Non-negative integer query param.
 function nonNegInt(v, name) {
   const s = str(v, name);
-  if (!/^\d+$/.test(s)) throw new HttpError(400, `${name} must be a non-negative integer`);
+  if (!/^\d{1,9}$/.test(s)) throw new HttpError(400, `${name} must be a non-negative integer`);
   return Number(s);
 }
 
-module.exports = { toPosInt, str, nonNegInt };
-
 // Validates and normalizes a delivery address (used by /api/addresses and /api/orders).
-const { REGIONS } = require('../config');
 function cleanAddress(a) {
   if (!a || typeof a !== 'object') throw new HttpError(400, 'A delivery address is required');
   const s = (v, max) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
@@ -45,4 +43,5 @@ function cleanAddress(a) {
   if (!out.label) out.label = out.city;
   return out;
 }
-module.exports.cleanAddress = cleanAddress;
+
+module.exports = { toPosInt, str, nonNegInt, cleanAddress };

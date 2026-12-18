@@ -1,21 +1,23 @@
 {
   "name": "zenith-api",
-  "version": "1.0.0",
-  "description": "REST API for Zenith Systems, an online laptop store",
+  "version": "2.0.0",
+  "description": "REST API for Zenith Systems, an online laptop store (Express + Supabase PostgreSQL)",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
     "dev": "node --watch server.js",
-    "seed": "node db/seed.js",
-    "migrate": "node db/migrate.js",
-    "make-admin": "node db/make-admin.js"
+    "setup": "node db/setup.js",
+    "test": "node --test tests/api.test.js"
   },
   "dependencies": {
     "bcrypt": "^5.1.1",
     "cors": "^2.8.5",
     "dotenv": "^16.4.5",
     "express": "^4.19.2",
+    "express-rate-limit": "^8.7.6",
+    "helmet": "^9.0.0",
     "jsonwebtoken": "^9.0.2",
-    "mysql2": "^3.11.0"
+    "pg": "^8.23.1",
+    "swagger-ui-express": "^5.0.1"
   }
 }

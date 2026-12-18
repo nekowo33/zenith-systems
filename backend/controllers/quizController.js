@@ -1,96 +1,70 @@
-const pool = require('../db/pool');
-const { hydrate } = require('../db/mapper');
+const { query } = require('../db/pool');
+const { LAPTOP_SELECT, toLaptop } = require('../db/mapper');
 const { HttpError, wrap } = require('../middleware/error');
 
-const USES = ['school', 'office', 'creating', 'gaming', 'programming'];
+// The 5 quiz answers and what each one allows.
+const USES = { school: ['school'], light: ['school', 'gaming'], office: ['office'], gaming: ['gaming'], creating: ['creating'], programming: ['programming'] };
 const PORTABILITY = ['desk', 'carry', 'both'];
+const BUDGETS = { under30k: [0, 30000], '30to50k': [30000, 50000], '50to80k': [50000, 80000], '80kplus': [80000, 1e9] };
 const PRIORITIES = ['battery', 'power', 'light', 'screen', 'price'];
-const BRANDS = ['Acer', 'Lenovo', 'MSI', 'Razer', 'Apple', 'any'];
+const PLATFORMS = ['windows', 'mac', 'any'];
+const SHARP = /OLED|Retina|2\.8K|WUXGA|120Hz|144Hz|165Hz/;
 
-// Ordered cheapest -> priciest. Boundaries follow the spec literally and never overlap.
-const TIERS = ['under30k', '30to50k', '50to80k', '80kplus'];
-const inTier = (tier, p) => {
-  switch (tier) {
-    case 'under30k': return p < 30000;
-    case '30to50k': return p >= 30000 && p <= 50000;
-    case '50to80k': return p > 50000 && p <= 80000;
-    default: return p > 80000;
+// Scores a laptop out of 45: 5 base + up to 25 for the buyer's top priority + up to 15 for portability.
+function score(l, a) {
+  const dedicatedGpu = /RTX/.test(l.gpu || '');
+  let s = 5;
+  switch (a.priority) {
+    case 'battery': s += l.batteryHours ? Math.min(25, (l.batteryHours / 24) * 25) : 12; break;
+    case 'power': s += Math.min(25, l.ramGb * 1.2 + (dedicatedGpu ? 8 : 0)); break;
+    case 'light': s += l.weightKg ? Math.max(0, Math.min(25, ((2.2 - l.weightKg) / 1.2) * 25)) : 12; break;
+    case 'screen': s += SHARP.test(l.display || '') ? 25 : 10; break;
+    default: s += Math.max(0, 25 - l.pricePhp / 4000); // price: cheaper scores higher
   }
-};
-
-// Relaxing the budget by one tier = also allow the next tier up (the next one down for 80kplus).
-const relaxedTier = (tier) => {
-  const i = TIERS.indexOf(tier);
-  return i < TIERS.length - 1 ? TIERS[i + 1] : TIERS[i - 1];
-};
-
-// nulls always sort last
-const cmpNum = (a, b, dir) => {
-  if (a == null && b == null) return 0;
-  if (a == null) return 1;
-  if (b == null) return -1;
-  return dir === 'asc' ? a - b : b - a;
-};
-
-const PRIORITY_SORT = {
-  battery: (a, b) => cmpNum(a.batteryHours, b.batteryHours, 'desc'),
-  power: (a, b) => cmpNum(a.ramGb, b.ramGb, 'desc') || cmpNum(a.pricePhp, b.pricePhp, 'desc'),
-  light: (a, b) => cmpNum(a.weightKg, b.weightKg, 'asc'),
-  screen: () => 0, // keep default order
-  price: (a, b) => cmpNum(a.pricePhp, b.pricePhp, 'asc'),
-};
-
-function buildReason(l, { use, priority, brand }) {
-  const bits = [];
-  if (priority === 'battery' && l.batteryHours != null) bits.push(`up to ${l.batteryHours} hours of battery life`);
-  if (priority === 'power') bits.push(`${l.ramGb}GB of RAM and a ${l.cpu} processor`);
-  if (priority === 'light' && l.weightKg != null) bits.push(`a light ${l.weightKg} kg body`);
-  if (priority === 'screen' && l.display) bits.push(`a ${l.display} display`);
-  if (priority === 'price') bits.push(`a friendly price of PHP ${l.pricePhp.toLocaleString('en-PH')}`);
-  if (brand !== 'any' && l.brand === brand) bits.push(`the ${brand} brand you asked for`);
-  return bits.length
-    ? `A good fit for ${use} with ${bits.join(' and ')}.`
-    : `A good fit for ${use} within your budget.`;
+  s += a.portability === 'carry' ? (l.weightKg ? (l.weightKg < 1.5 ? 15 : l.weightKg < 1.9 ? 8 : 0) : 7) : 10;
+  return Math.round(s * 10) / 10;
 }
 
+// A plain-language reason the buyer can understand.
+function reason(l, a) {
+  const bits = [];
+  if (a.priority === 'battery' && l.batteryHours) bits.push(`its battery lasts about ${l.batteryHours} hours`);
+  if ((a.priority === 'light' || a.portability === 'carry') && l.weightKg) bits.push(`it weighs only ${l.weightKg} kg`);
+  if (a.priority === 'power') bits.push(`it has ${l.ramGb}GB of memory${/RTX/.test(l.gpu || '') ? ' and a gaming graphics card' : ''}`);
+  if (a.priority === 'price') bits.push('it is a great price');
+  if (a.priority === 'screen' && SHARP.test(l.display || '')) bits.push('it has a sharp, smooth screen');
+  return 'Chosen because ' + (bits.length ? bits.join(' and ') : 'it fits how you will use it') + '.';
+}
+
+// POST /api/quiz/recommend  { use, portability, budget, priority, platform }
+// Returns the top 3 in-budget matches, plus up to 6 near-budget alternatives.
 exports.recommend = wrap(async (req, res) => {
-  const { use, portability, budget, priority, brand } = req.body || {};
-  if (!USES.includes(use)) throw new HttpError(400, `use must be one of: ${USES.join(', ')}`);
-  if (!PORTABILITY.includes(portability)) throw new HttpError(400, `portability must be one of: ${PORTABILITY.join(', ')}`);
-  if (!TIERS.includes(budget)) throw new HttpError(400, `budget must be one of: ${TIERS.join(', ')}`);
-  if (!PRIORITIES.includes(priority)) throw new HttpError(400, `priority must be one of: ${PRIORITIES.join(', ')}`);
-  if (!BRANDS.includes(brand)) throw new HttpError(400, `brand must be one of: ${BRANDS.join(', ')}`);
+  const a = req.body || {};
+  if (!USES[a.use]) throw new HttpError(400, `use must be one of: ${Object.keys(USES).join(', ')}`);
+  if (!PORTABILITY.includes(a.portability)) throw new HttpError(400, `portability must be one of: ${PORTABILITY.join(', ')}`);
+  if (!BUDGETS[a.budget]) throw new HttpError(400, `budget must be one of: ${Object.keys(BUDGETS).join(', ')}`);
+  if (!PRIORITIES.includes(a.priority)) throw new HttpError(400, `priority must be one of: ${PRIORITIES.join(', ')}`);
+  if (!PLATFORMS.includes(a.platform)) throw new HttpError(400, `platform must be one of: ${PLATFORMS.join(', ')}`);
 
-  const [rows] = await pool.query(
-    `SELECT l.* FROM laptops l
-     WHERE l.is_active = 1 AND l.stock_qty > 0
-       AND EXISTS (SELECT 1 FROM laptop_use_cases u WHERE u.laptop_id = l.id AND u.use_case = ?)
-     ORDER BY l.id ASC`,
-    [use]
+  // The database does the hard filtering: active, in stock, right use case, right platform.
+  const params = [USES[a.use]];
+  let platformSql = '';
+  if (a.platform === 'mac') platformSql = `AND l.os = 'macOS'`;
+  if (a.platform === 'windows') platformSql = `AND l.os ILIKE 'Windows%'`;
+  const rows = await query(
+    `${LAPTOP_SELECT}
+     WHERE l.is_active AND l.stock_qty > 0 ${platformSql}
+       AND EXISTS (SELECT 1 FROM laptop_use_cases u WHERE u.laptop_id = l.id AND u.use_case = ANY($1::varchar[]))`,
+    params
   );
-  const all = await hydrate(rows);
 
-  let candidates = all.filter((l) => inTier(budget, l.pricePhp));
-  if (candidates.length < 3) {
-    const extra = relaxedTier(budget);
-    candidates = all.filter((l) => inTier(budget, l.pricePhp) || inTier(extra, l.pricePhp));
-  }
-
-  const score = (l) =>
-    (inTier(budget, l.pricePhp) ? 4 : 0) + // in-budget picks always come before relaxed ones
-    (portability === 'carry' && l.weightKg != null && l.weightKg < 1.6 ? 2 : 0) +
-    (brand !== 'any' && l.brand === brand ? 1 : 0);
-
-  const ranked = candidates
-    .map((l, i) => ({ l, i, s: score(l) }))
-    .sort((a, b) => b.s - a.s || PRIORITY_SORT[priority](a.l, b.l) || a.i - b.i)
-    .slice(0, 3);
-
-  res.json({
-    matches: ranked.map((r, idx) => ({
-      rank: idx + 1,
-      laptop: r.l,
-      reason: buildReason(r.l, { use, priority, brand }),
-    })),
-  });
+  const [lo, hi] = BUDGETS[a.budget];
+  const ranked = rows.map(toLaptop).map((l) => ({ l, s: score(l, a) })).sort((x, y) => y.s - x.s || x.l.pricePhp - y.l.pricePhp);
+  const inBudget = (r) => r.l.pricePhp >= lo && r.l.pricePhp < hi;
+  const matches = ranked.filter(inBudget).slice(0, 3)
+    .map((r, i) => ({ rank: i + 1, score: r.s, laptop: r.l, reason: reason(r.l, a) }));
+  const others = ranked.filter((r) => !inBudget(r))
+    .map((r) => ({ laptop: r.l, diffPhp: r.l.pricePhp >= hi ? r.l.pricePhp - hi : r.l.pricePhp - lo }))
+    .sort((x, y) => Math.abs(x.diffPhp) - Math.abs(y.diffPhp)).slice(0, 6);
+  res.json({ matches, others });
 });
