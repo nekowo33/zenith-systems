@@ -80,7 +80,7 @@ module.exports = {
     '/api/quiz/recommend': { post: { tags: ['Quiz'], summary: 'Find My Laptop: top 3 matches for 5 answers',
       requestBody: body({ use: 'school', portability: 'carry', budget: '30to50k', priority: 'battery', platform: 'any' }),
       description: 'use: school, light, office, gaming, creating, programming · portability: desk, carry, both · budget: under30k, 30to50k, 50to80k, 80kplus · priority: battery, power, light, screen, price · platform: windows, mac, any',
-      responses: { 200: ok('Matches', { matches: [{ rank: 1, score: 38.2, laptop, reason: 'Chosen because its battery lasts about 16 hours.' }], others: [{ laptop, diffPhp: 4990 }] }),
+      responses: { 200: ok('Matches', { matches: [{ rank: 1, score: 92, laptop, reason: 'Chosen because it is made for schoolwork, it is inside your budget and the battery lasts about 16 hours.' }], others: [{ laptop, diffPhp: 4990 }] }),
         400: err('Bad answer', 'budget must be one of: under30k, 30to50k, 50to80k, 80kplus') } } },
 
     '/api/promos/{code}': { get: { tags: ['Promos'], summary: 'Check a promo code against a subtotal', parameters: [{ name: 'code', in: 'path', required: true, schema: { type: 'string', example: 'ZENITH5' } }, q('subtotal', 'PHP', 'integer', { example: 50000 })],

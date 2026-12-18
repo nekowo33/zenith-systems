@@ -53,7 +53,7 @@ export default function Quiz() {
     {res && !matches.length && <div className="card">We have no in-stock laptop for these answers inside your budget. See the options below, or <Link className="accent" to="/browse">browse everything</Link>.</div>}
     <div className="grid g3">
       {matches.map(m => (<div key={m.laptop.id} className={'card match ' + (m.rank === 1 ? 'sel' : '')}>
-        <div className="row between"><span className={'tag ' + (m.rank === 1 ? 'hot' : '')}>{tag(m)}</span><span className="m tiny">Match score {Math.round(m.score / 45 * 100)}%</span></div>
+        <div className="row between"><span className={'tag ' + (m.rank === 1 ? 'hot' : '')}>{tag(m)}</span><span className="m tiny">{m.score}% match</span></div>
         <Photo l={m.laptop} h={170} className="clear" /><div className="m tiny up">{m.laptop.brand}</div><h3>{m.laptop.model}</h3>
         <p className="m small">{m.reason}</p>
         <p className="row between"><b className="price">{fmt(m.laptop.pricePhp)}</b><Avail l={m.laptop} /></p>
